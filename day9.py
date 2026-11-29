@@ -839,3 +839,240 @@ if solve(board):
         print(*row)
 else:
     print("No solution exists")
+
+#Infosys Python Coding Assignments – Set 5 (10 Advanced Programs)
+
+#1. Next Greater Element
+arr = list(map(int, input("Enter array: ").split()))
+
+stack = []
+result = [-1] * len(arr)
+
+for i in range(len(arr)):
+    while stack and arr[i] > arr[stack[-1]]:
+        index = stack.pop()
+        result[index] = arr[i]
+
+    stack.append(i)
+
+print("Next Greater Elements:", result)
+
+#2. Valid Parentheses Using Stackdef is_valid(s):
+def is_valid(s):
+    stack = []
+
+    pairs = {
+        ')': '(',
+        '}': '{',
+        ']': '['
+    }
+
+    for char in s:
+        if char in "({[":
+            stack.append(char)
+
+        elif char in ")}]":
+            if not stack or stack[-1] != pairs[char]:
+                return False
+
+            stack.pop()
+
+    return len(stack) == 0
+
+
+s = input("Enter expression: ")
+
+if is_valid(s):
+    print("Valid Parentheses")
+else:
+    print("Invalid Parentheses")
+
+#3. Implement Queue Using Two Stacks
+class Queue:
+    def __init__(self):
+        self.s1 = []
+        self.s2 = []
+    def enqueue(self, value):
+        self.s1.append(value)
+    def dequeue(self):
+        if not self.s2:
+            while self.s1:
+                self.s2.append(self.s1.pop())
+        if not self.s2:
+            return "Queue is empty"
+        return self.s2.pop()
+    def display(self):
+        print(self.s2[::-1] + self.s1)
+q = Queue()
+q.enqueue(10)
+q.enqueue(20)
+q.enqueue(30)
+q.display()
+print("Removed:", q.dequeue())
+q.display()\
+
+
+#4. Reverse a Linked List
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
+
+
+def reverse(head):
+    prev = None
+    current = head
+
+    while current:
+        next_node = current.next
+        current.next = prev
+        prev = current
+        current = next_node
+
+    return prev
+
+
+def display(head):
+    while head:
+        print(head.data, end=" -> ")
+        head = head.next
+    print("None")
+values = list(map(int, input("Enter values: ").split()))
+head = None
+tail = None
+for value in values:
+    new_node = Node(value)
+    if head is None:
+        head = new_node
+        tail = new_node
+    else:
+        tail.next = new_node
+        tail = new_node
+print("Original List:")
+display(head)
+head = reverse(head)
+print("Reversed List:")
+display(head)
+
+#5. Detect a Cycle in a Linked List
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
+def has_cycle(head):
+    slow = head
+    fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow == fast:
+            return True
+    return False
+head = Node(10)
+head.next = Node(20)
+head.next.next = Node(30)
+head.next.next.next = Node(40)
+# Create a cycle
+head.next.next.next.next = head.next
+
+if has_cycle(head):
+    print("Cycle Detected")
+else:
+    print("No Cycle")
+
+#6. Binary Tree Level Order Traversal
+from collections import deque
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.left = None
+        self.right = None
+def level_order(root):
+    if root is None:
+        return
+    queue = deque([root])
+    while queue:
+        node = queue.popleft()
+        print(node.data, end=" ")
+        if node.left:
+            queue.append(node.left)
+        if node.right:
+            queue.append(node.right)
+root = Node(1)
+root.left = Node(2)
+root.right = Node(3)
+root.left.left = Node(4)
+root.left.right = Node(5)
+print("Level Order Traversal:")
+level_order(root)
+
+#7. Find the Height of a Binary Tree
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.left = None
+        self.right = None
+def height(root):
+    if root is None:
+        return 0
+    left_height = height(root.left)
+    right_height = height(root.right)
+    return 1 + max(left_height, right_height)
+root = Node(10)
+root.left = Node(20)
+root.right = Node(30)
+root.left.left = Node(40)
+root.left.right = Node(50)
+print("Tree Height:", height(root))
+
+#8. Activity Selection Problem (Greedy Algorithm)
+n = int(input("Enter number of activities: "))
+activities = []
+for i in range(n):
+    start, end = map(int, input().split())
+    activities.append((start, end))
+activities.sort(key=lambda x: x[1])
+selected = []
+last_end = float('-inf')
+for start, end in activities:
+    if start >= last_end:
+        selected.append((start, end))
+        last_end = end
+print("Selected Activities:", selected)
+print("Maximum Activities:", len(selected))
+
+#9. Maximum Sum of Non-Adjacent Elements
+arr = list(map(int, input("Enter array: ").split()))
+if not arr:
+    print("Maximum Sum: 0")
+else:
+    prev2 = 0
+    prev1 = 0
+    for num in arr:
+        current = max(prev1, prev2 + num)
+        prev2 = prev1
+        prev1 = current
+    print("Maximum Sum:", prev1)
+#10. Find the Median of Two Sorted Arrays
+a = list(map(int, input("Enter first sorted array: ").split()))
+b = list(map(int, input("Enter second sorted array: ").split()))
+merged = []
+i = 0
+j = 0
+while i < len(a) and j < len(b):
+    if a[i] <= b[j]:
+        merged.append(a[i])
+        i += 1
+    else:
+        merged.append(b[j])
+        j += 1
+merged.extend(a[i:])
+merged.extend(b[j:])
+n = len(merged)
+if n == 0:
+    print("Both arrays are empty")
+elif n % 2 == 1:
+    print("Median:", merged[n // 2])
+else:
+    median = (merged[n // 2 - 1] + merged[n // 2]) / 2
+    print("Median:", median)
