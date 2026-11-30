@@ -1076,3 +1076,163 @@ elif n % 2 == 1:
 else:
     median = (merged[n // 2 - 1] + merged[n // 2]) / 2
     print("Median:", median)
+
+
+#Infosys Python Coding Assignments – Set 6 (10 Advanced Programs)
+
+#1. Count Set Bits in a Number
+n = int(input("Enter a number: "))
+count = 0
+while n > 0:
+    count += n & 1
+    n >>= 1
+print("Number of Set Bits:", count)
+
+#2. Check Whether a Number Is a Power of Two
+n = int(input("Enter a number: "))
+if n > 0 and (n & (n - 1)) == 0:
+    print("Power of Two")
+else:
+    print("Not a Power of Two")
+#3. Find the Single Number Using XOR
+arr = list(map(int, input("Enter array: ").split()))
+result = 0
+for num in arr:
+    result ^= num
+print("Single Number:", result)
+
+#4. Find GCD Using Euclidean Algorithm
+def gcd(a, b):
+    while b != 0:
+        a, b = b, a % b
+    return abs(a)
+a = int(input("Enter first number: "))
+b = int(input("Enter second number: "))
+print("GCD:", gcd(a, b))
+#5. Find All Prime Numbers Using Sieve of Eratosthenes
+n = int(input("Enter limit: "))
+if n < 2:
+    print("No prime numbers")
+else:
+    prime = [True] * (n + 1)
+    prime[0] = prime[1] = False
+    for i in range(2, int(n ** 0.5) + 1):
+        if prime[i]:
+            for j in range(i * i, n + 1, i):
+                prime[j] = False
+    print("Prime Numbers:")
+    for i in range(2, n + 1):
+        if prime[i]:
+            print(i, end=" ")
+#6. Find the Minimum Spanning Tree Using Kruskal's Algorithm
+n = int(input("Enter number of vertices: "))
+e = int(input("Enter number of edges: "))
+edges = []
+for _ in range(e):
+    u, v, weight = map(int, input().split())
+    edges.append((weight, u, v))
+edges.sort()
+parent = list(range(n))
+rank = [0] * n
+def find(x):
+    if parent[x] != x:
+        parent[x] = find(parent[x])
+    return parent[x]
+def union(a, b):
+    root_a = find(a)
+    root_b = find(b)
+    if root_a == root_b:
+        return False
+    if rank[root_a] < rank[root_b]:
+        parent[root_a] = root_b
+    elif rank[root_a] > rank[root_b]:
+        parent[root_b] = root_a
+    else:
+        parent[root_b] = root_a
+        rank[root_a] += 1
+    return True
+mst = []
+total = 0
+for weight, u, v in edges:
+    if union(u, v):
+        mst.append((u, v, weight))
+        total += weight
+        if len(mst) == n - 1:
+            break
+if len(mst) == n - 1:
+    print("Minimum Spanning Tree:")
+    for edge in mst:
+        print(edge)
+    print("Minimum Cost:", total)
+else:
+    print("Graph is disconnected; MST does not exist")
+#7. Dijkstra's Shortest Path Algorithm
+import heapq
+n = int(input("Enter vertices: "))
+e = int(input("Enter edges: "))
+graph = [[] for _ in range(n)]
+for _ in range(e):
+    u, v, weight = map(int, input().split())
+    if weight < 0:
+        raise ValueError("Negative weights are not allowed")
+    graph[u].append((v, weight))
+    graph[v].append((u, weight))
+source = int(input("Enter source: "))
+dist = [float('inf')] * n
+dist[source] = 0
+pq = [(0, source)]
+while pq:
+    current_dist, node = heapq.heappop(pq)
+    if current_dist != dist[node]:
+        continue
+    for neighbor, weight in graph[node]:
+        new_dist = current_dist + weight
+        if new_dist < dist[neighbor]:
+            dist[neighbor] = new_dist
+            heapq.heappush(pq, (new_dist, neighbor))
+for i in range(n):
+    print(i, ":", dist[i] if dist[i] != float('inf') else "Unreachable")
+#8. Longest Increasing Subsequence (LIS)
+arr = list(map(int, input("Enter array: ").split()))
+if not arr:
+    print("LIS Length: 0")
+else:
+    dp = [1] * len(arr)
+    for i in range(len(arr)):
+        for j in range(i):
+            if arr[i] > arr[j]:
+                dp[i] = max(dp[i], dp[j] + 1)
+    print("LIS Length:", max(dp))
+#9. Maximum Length of a Chain of Pairs
+n = int(input("Enter number of pairs: "))
+pairs = []
+for _ in range(n):
+    a, b = map(int, input().split())
+    pairs.append((a, b))
+pairs.sort(key=lambda x: x[1])
+count = 0
+last_end = float('-inf')
+selected = []
+for start, end in pairs:
+    if start > last_end:
+        selected.append((start, end))
+        last_end = end
+        count += 1
+print("Selected Pairs:", selected)
+print("Maximum Chain Length:", count)
+#10. Word Break Problem
+s = input("Enter string: ")
+words = input("Enter dictionary words: ").split()
+word_set = set(words)
+n = len(s)
+dp = [False] * (n + 1)
+dp[0] = True
+for i in range(1, n + 1):
+    for j in range(i):
+        if dp[j] and s[j:i] in word_set:
+            dp[i] = True
+            break
+if dp[n]:
+    print("String can be segmented")
+else:
+    print("String cannot be segmented")
