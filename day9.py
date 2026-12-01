@@ -1236,3 +1236,288 @@ if dp[n]:
     print("String can be segmented")
 else:
     print("String cannot be segmented")
+
+#Infosys Python Coding Practice – Set 7
+#1. Sliding Window Maximum
+from collections import deque
+def sliding_window_maximum(arr, k):
+    dq = deque()
+    result = []
+    for i in range(len(arr)):
+        while dq and dq[0] <= i - k:
+            dq.popleft()
+        while dq and arr[dq[-1]] <= arr[i]:
+            dq.pop()
+        dq.append(i)
+        if i >= k - 1:
+            result.append(arr[dq[0]])
+    return result
+arr = list(map(int, input("Enter array: ").split()))
+k = int(input("Enter window size: "))
+if 1 <= k <= len(arr):
+    print("Maximum values:", sliding_window_maximum(arr, k))
+else:
+    print("Invalid window size")
+
+#2. Largest Rectangle in Histogram
+def largest_rectangle(heights):
+    stack = []
+    max_area = 0
+    for i in range(len(heights) + 1):
+        current = heights[i] if i < len(heights) else 0
+        while stack and heights[stack[-1]] > current:
+            height = heights[stack.pop()]
+            width = i if not stack else i - stack[-1] - 1
+            max_area = max(max_area, height * width)
+        stack.append(i)
+    return max_area
+heights = list(map(int, input("Enter histogram heights: ").split()))
+print("Largest Rectangle:", largest_rectangle(heights))
+#3. Merge Overlapping Intervals
+def merge_intervals(intervals):
+    if not intervals:
+        return []
+    intervals.sort(key=lambda x: x[0])
+    merged = [intervals[0]]
+    for start, end in intervals[1:]:
+        last = merged[-1]
+        if start <= last[1]:
+            last[1] = max(last[1], end)
+        else:
+            merged.append([start, end])
+    return merged
+n = int(input("Enter number of intervals: "))
+intervals = []
+for _ in range(n):
+    start, end = map(int, input().split())
+    intervals.append([start, end])
+print("Merged intervals:", merge_intervals(intervals))
+
+#4. Topological Sorting
+from collections import deque
+def topological_sort(vertices, edges):
+    graph = [[] for _ in range(vertices)]
+    indegree = [0] * vertices
+    for u, v in edges:
+        graph[u].append(v)
+        indegree[v] += 1
+    queue = deque(
+        i for i in range(vertices) if indegree[i] == 0
+    )
+    result = []
+    while queue:
+        node = queue.popleft()
+        result.append(node)
+        for neighbor in graph[node]:
+            indegree[neighbor] -= 1
+            if indegree[neighbor] == 0:
+                queue.append(neighbor)
+    if len(result) != vertices:
+        return None
+    return result
+vertices = int(input("Enter vertices: "))
+edge_count = int(input("Enter number of edges: "))
+edges = []
+for _ in range(edge_count):
+    u, v = map(int, input().split())
+    edges.append((u, v))
+result = topological_sort(vertices, edges)
+if result is None:
+    print("Cycle detected. Topological sorting not possible.")
+else:
+    print("Topological Order:", result)
+
+#5. Minimum Window Substring
+from collections import Counter
+def minimum_window(s, t):
+    if not s or not t:
+        return ""
+    required = Counter(t)
+    window = {}
+    left = 0
+    formed = 0
+    required_count = len(required)
+    best_length = float("inf")
+    best_start = 0
+    for right, char in enumerate(s):
+        window[char] = window.get(char, 0) + 1
+        if char in required and window[char] == required[char]:
+            formed += 1
+        while formed == required_count:
+            if right - left + 1 < best_length:
+                best_length = right - left + 1
+                best_start = left
+            left_char = s[left]
+            window[left_char] -= 1
+            if left_char in required and window[left_char] < required[left_char]:
+                formed -= 1
+            left += 1
+    if best_length == float("inf"):
+        return ""
+    return s[best_start:best_start + best_length]
+s = input("Enter main string: ")
+t = input("Enter target string: ")
+print("Minimum Window:", minimum_window(s, t))
+
+#6. Bellman-Ford Shortest Path
+def bellman_ford(vertices, edges, source):
+    distance = [float("inf")] * vertices
+    distance[source] = 0
+    for _ in range(vertices - 1):
+        updated = False
+        for u, v, weight in edges:
+            if distance[u] != float("inf"):
+                new_distance = distance[u] + weight
+                if new_distance < distance[v]:
+                    distance[v] = new_distance
+                    updated = True
+        if not updated:
+            break
+    for u, v, weight in edges:
+        if distance[u] != float("inf"):
+            if distance[u] + weight < distance[v]:
+                return None
+    return distance
+vertices = int(input("Enter vertices: "))
+edge_count = int(input("Enter edges: "))
+edges = []
+for _ in range(edge_count):
+    u, v, w = map(int, input().split())
+    edges.append((u, v, w))
+source = int(input("Enter source vertex: "))
+if not 0 <= source < vertices:
+    print("Invalid source vertex")
+else:
+    result = bellman_ford(vertices, edges, source)
+    if result is None:
+        print("Negative weight cycle detected")
+    else:
+        print("Shortest distances:", result)
+
+#7. Implement LRU Cache
+from collections import OrderedDict
+
+class LRUCache:
+    def __init__(self, capacity):
+        if capacity <= 0:
+            raise ValueError("Capacity must be positive")
+        self.capacity = capacity
+        self.cache = OrderedDict()
+    def get(self, key):
+        if key not in self.cache:
+            return -1
+        self.cache.move_to_end(key)
+        return self.cache[key]
+    def put(self, key, value):
+        if key in self.cache:
+            self.cache.move_to_end(key)
+        self.cache[key] = value
+        if len(self.cache) > self.capacity:
+            self.cache.popitem(last=False)
+cache = LRUCache(2)
+cache.put(1, 10)
+cache.put(2, 20)
+print(cache.get(1))
+cache.put(3, 30)
+print(cache.get(2))
+print(cache.get(3))
+
+#8. Trie Data Structure
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_end = False
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+    def insert(self, word):
+        node = self.root
+        for char in word:
+            if char not in node.children:
+                node.children[char] = TrieNode()
+            node = node.children[char]
+        node.is_end = True
+    def search(self, word):
+        node = self.root
+        for char in word:
+            if char not in node.children:
+                return False
+            node = node.children[char]
+        return node.is_end
+    def starts_with(self, prefix):
+        node = self.root
+        for char in prefix:
+            if char not in node.children:
+                return False
+            node = node.children[char]
+        return True
+trie = Trie()
+trie.insert("python")
+trie.insert("programming")
+trie.insert("program")
+print(trie.search("python"))
+print(trie.search("program"))
+print(trie.starts_with("pro"))
+print(trie.search("pro"))
+
+#9. Job Sequencing with Deadlines
+def job_sequencing(jobs):
+    jobs.sort(key=lambda x: x[2], reverse=True)
+    max_deadline = max((job[1] for job in jobs), default=0)
+    slots = [None] * (max_deadline + 1)
+    total_profit = 0
+    selected_jobs = []
+    for job_id, deadline, profit in jobs:
+        for slot in range(min(deadline, max_deadline), 0, -1):
+            if slots[slot] is None:
+                slots[slot] = job_id
+                total_profit += profit
+                selected_jobs.append(job_id)
+                break
+    return selected_jobs, total_profit
+n = int(input("Enter number of jobs: "))
+jobs = []
+for _ in range(n):
+    job_id, deadline, profit = input().split()
+    jobs.append((job_id, int(deadline), int(profit)))
+selected, profit = job_sequencing(jobs)
+print("Selected Jobs:", selected)
+print("Maximum Profit:", profit)
+
+#10. Rat in a Maze (10. Rat in a Maze)
+def solve_maze(maze):
+    n = len(maze)
+    if n == 0 or any(len(row) != n for row in maze):
+        return None
+    if maze[0][0] == 0 or maze[n - 1][n - 1] == 0:
+        return None
+    solution = [[0] * n for _ in range(n)]
+    def backtrack(row, col):
+        if row == n - 1 and col == n - 1:
+            solution[row][col] = 1
+            return True
+        if (row < 0 or col < 0 or row >= n or col >= n
+                or maze[row][col] == 0
+                or solution[row][col] == 1):
+            return False
+        solution[row][col] = 1
+        directions = [(1, 0), (0, 1), (-1, 0), (0, -1)]
+        for dr, dc in directions:
+            if backtrack(row + dr, col + dc):
+                return True
+        solution[row][col] = 0
+        return False
+    if backtrack(0, 0):
+        return solution
+    return None
+n = int(input("Enter maze size: "))
+maze = []
+for _ in range(n):
+    maze.append(list(map(int, input().split())))
+result = solve_maze(maze)
+if result:
+    print("Solution:")
+    for row in result:
+        print(*row)
+else:
+    print("No path found")
