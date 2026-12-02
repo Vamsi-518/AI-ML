@@ -1521,3 +1521,278 @@ if result:
         print(*row)
 else:
     print("No path found")
+
+
+#Infosys Python Coding Practice – Set 8
+
+#1. Maximum Sum Rectangle in a 2D Matrix
+def kadane(arr):
+    max_sum = current_sum = arr[0]
+    for num in arr[1:]:
+        current_sum = max(num, current_sum + num)
+        max_sum = max(max_sum, current_sum)
+    return max_sum
+def maximum_sum_rectangle(matrix):
+    rows = len(matrix)
+    cols = len(matrix[0])
+    max_sum = float("-inf")
+    for left in range(cols):
+        temp = [0] * rows
+        for right in range(left, cols):
+            for row in range(rows):
+                temp[row] += matrix[row][right]
+            max_sum = max(max_sum, kadane(temp))
+    return max_sum
+matrix = [
+    [1, 2, -1, -4],
+    [-8, -3, 4, 2],
+    [3, 8, 10, 1],
+    [-4, -1, 1, 7]
+]
+print("Maximum Rectangle Sum:", maximum_sum_rectangle(matrix))
+
+#2. Unique Paths with Obstacles
+def unique_paths(grid):
+    rows = len(grid)
+    cols = len(grid[0])
+    dp = [[0] * cols for _ in range(rows)]
+    if grid[0][0] == 1:
+        return 0
+    dp[0][0] = 1
+    for i in range(rows):
+        for j in range(cols):
+            if grid[i][j] == 1:
+                dp[i][j] = 0
+                continue
+            if i > 0:
+                dp[i][j] += dp[i - 1][j]
+            if j > 0:
+                dp[i][j] += dp[i][j - 1]
+    return dp[-1][-1]
+grid = [
+    [0, 0, 0],
+    [0, 1, 0],
+    [0, 0, 0]
+]
+print("Unique Paths:", unique_paths(grid))
+
+#3. Partition Equal Subset Sum (Topic: Dynamic Programming, Subsets)
+def can_partition(arr):
+    total = sum(arr)
+    if total % 2 != 0:
+        return False
+    target = total // 2
+    dp = [False] * (target + 1)
+    dp[0] = True
+    for num in arr:
+        for value in range(target, num - 1, -1):
+            dp[value] = dp[value] or dp[value - num]
+    return dp[target]
+arr = list(map(int, input("Enter numbers: ").split()))
+print("Can Partition:", can_partition(arr))
+#4. Decode Ways (Topic: Dynamic Programming, Strings)
+def decode_ways(s):
+    if not s or s[0] == "0":
+        return 0
+    dp = [0] * (len(s) + 1)
+    dp[0] = 1
+    dp[1] = 1
+    for i in range(2, len(s) + 1):
+        one_digit = int(s[i - 1:i])
+        two_digits = int(s[i - 2:i])
+        if 1 <= one_digit <= 9:
+            dp[i] += dp[i - 1]
+        if 10 <= two_digits <= 26:
+            dp[i] += dp[i - 2]
+    return dp[-1]
+s = input("Enter encoded string: ")
+print("Number of Decodings:", decode_ways(s))
+
+#5. Minimum Platforms Required (Topic: Sorting, Greedy Algorithm)
+def minimum_platforms(arrivals, departures):
+    if not arrivals:
+        return 0
+    arrivals.sort()
+    departures.sort()
+    i = 1
+    j = 0
+    platforms = 1
+    maximum = 1
+    while i < len(arrivals) and j < len(departures):
+        if arrivals[i] <= departures[j]:
+            platforms += 1
+            i += 1
+        else:
+            platforms -= 1
+            j += 1
+        maximum = max(maximum, platforms)
+    return maximum
+arrivals = [900, 940, 950, 1100, 1500, 1800]
+departures = [910, 1200, 1120, 1130, 1900, 2000]
+print("Minimum Platforms:", minimum_platforms(arrivals, departures))
+
+#6. Floyd-Warshall Algorithm (Topic: Graph, All-Pairs Shortest Path)
+def floyd_warshall(graph):
+    n = len(graph)
+    distance = [row[:] for row in graph]
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                if distance[i][k] != float("inf") and distance[k][j] != float("inf"):
+                    distance[i][j] = min(
+                        distance[i][j],
+                        distance[i][k] + distance[k][j]
+                    )
+    return distance
+INF = float("inf")
+graph = [
+    [0, 5, INF, 10],
+    [INF, 0, 3, INF],
+    [INF, INF, 0, 1],
+    [INF, INF, INF, 0]
+]
+result = floyd_warshall(graph)
+print("Shortest Distance Matrix:")
+for row in result:
+    print(row)
+
+#7. Strongly Connected Components (Topic: Graph, Kosaraju's Algorithm, DFS)
+def strongly_connected_components(vertices, edges):
+    graph = [[] for _ in range(vertices)]
+    reverse_graph = [[] for _ in range(vertices)]
+    for u, v in edges:
+        graph[u].append(v)
+        reverse_graph[v].append(u)
+    visited = [False] * vertices
+    stack = []
+    def dfs1(node):
+        visited[node] = True
+        for neighbor in graph[node]:
+            if not visited[neighbor]:
+                dfs1(neighbor)
+        stack.append(node)
+    for node in range(vertices):
+        if not visited[node]:
+            dfs1(node)
+    visited = [False] * vertices
+    components = []
+    def dfs2(node, component):
+        visited[node] = True
+        component.append(node)
+        for neighbor in reverse_graph[node]:
+            if not visited[neighbor]:
+                dfs2(neighbor, component)
+    while stack:
+        node = stack.pop()
+        if not visited[node]:
+            component = []
+            dfs2(node, component)
+            components.append(component)
+    return components
+vertices = 5
+edges = [
+    (1, 0), (0, 2), (2, 1),
+    (0, 3), (3, 4)
+]
+print("Strongly Connected Components:")
+for component in strongly_connected_components(vertices, edges):
+    print(component)
+
+#8. Lowest Common Ancestor in Binary Tree (Topic: Binary Tree, Recursion)
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+def lowest_common_ancestor(root, p, q):
+    if root is None:
+        return None
+    if root.value == p or root.value == q:
+        return root
+    left = lowest_common_ancestor(root.left, p, q)
+    right = lowest_common_ancestor(root.right, p, q)
+    if left and right:
+        return root
+    return left if left else right
+root = Node(1)
+root.left = Node(2)
+root.right = Node(3)
+root.left.left = Node(4)
+root.left.right = Node(5)
+result = lowest_common_ancestor(root, 4, 5)
+if result:
+    print("Lowest Common Ancestor:", result.value)
+else:
+    print("Ancestor not found")
+
+#9. Segment Tree – Range Sum Query (Topic: Tree, Range Queries)
+class SegmentTree:
+    def __init__(self, arr):
+        self.n = len(arr)
+        self.tree = [0] * (4 * self.n)
+        self.build(arr, 0, 0, self.n - 1)
+    def build(self, arr, node, start, end):
+        if start == end:
+            self.tree[node] = arr[start]
+            return
+        mid = (start + end) // 2
+        self.build(arr, 2 * node + 1, start, mid)
+        self.build(arr, 2 * node + 2, mid + 1, end)
+        self.tree[node] = (
+            self.tree[2 * node + 1] +
+            self.tree[2 * node + 2]
+        )
+    def query(self, node, start, end, left, right):
+        if right < start or end < left:
+            return 0
+        if left <= start and end <= right:
+            return self.tree[node]
+        mid = (start + end) // 2
+        return (
+            self.query(2 * node + 1, start, mid, left, right) +
+            self.query(2 * node + 2, mid + 1, end, left, right)
+        )
+    def range_sum(self, left, right):
+        if not (0 <= left <= right < self.n):
+            raise ValueError("Invalid range")
+        return self.query(0, 0, self.n - 1, left, right)
+arr = [1, 3, 5, 7, 9, 11]
+st = SegmentTree(arr)
+print("Range Sum (1 to 3):", st.range_sum(1, 3))
+print("Range Sum (2 to 5):", st.range_sum(2, 5))
+
+#10. Maximum Rectangle of 1s in Binary Matrix (Topic: Matrix, Stack, Dynamic Programming)
+def largest_rectangle(heights):
+    stack = []
+    maximum = 0
+    for i in range(len(heights) + 1):
+        current = heights[i] if i < len(heights) else 0
+        while stack and heights[stack[-1]] > current:
+            height = heights[stack.pop()]
+            width = i if not stack else i - stack[-1] - 1
+            maximum = max(maximum, height * width)
+        stack.append(i)
+    return maximum
+def maximal_rectangle(matrix):
+    if not matrix:
+        return 0
+    cols = len(matrix[0])
+    if any(len(row) != cols for row in matrix):
+        raise ValueError("Matrix must be rectangular")
+    heights = [0] * cols
+    maximum = 0
+    for row in matrix:
+        for j in range(cols):
+            if row[j] == 1:
+                heights[j] += 1
+            else:
+                heights[j] = 0
+        maximum = max(maximum, largest_rectangle(heights))
+    return maximum
+matrix = [
+    [1, 0, 1, 0, 0],
+    [1, 0, 1, 1, 1],
+    [1, 1, 1, 1, 1],
+    [1, 0, 0, 1, 0]
+]
+print("Maximum Rectangle Area:", maximal_rectangle(matrix))
