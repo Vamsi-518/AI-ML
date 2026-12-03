@@ -1796,3 +1796,232 @@ matrix = [
     [1, 0, 0, 1, 0]
 ]
 print("Maximum Rectangle Area:", maximal_rectangle(matrix))
+
+
+#Infosys Python Coding Practice – Set 9 10 New Advanced Programs . This set focuses on advanced data structures, algorithms, recursion, and optimization.
+
+
+#1. Find Kth Largest Element
+import heapq
+def kth_largest(arr, k):
+    if k < 1 or k > len(arr):
+        return None
+    heap = []
+    for num in arr:
+        heapq.heappush(heap, num)
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return heap[0]
+arr = list(map(int, input("Enter numbers: ").split()))
+k = int(input("Enter k: "))
+result = kth_largest(arr, k)
+print("Kth Largest Element:", result)
+#2. Find Median from a Data Stream
+import heapq
+class MedianFinder:
+    def __init__(self):
+        self.small = []  # Max heap using negative values
+        self.large = []  # Min heap
+    def add_number(self, num):
+        heapq.heappush(self.small, -num)
+        heapq.heappush(self.large, -heapq.heappop(self.small))
+        if len(self.large) > len(self.small):
+            heapq.heappush(self.small, -heapq.heappop(self.large))
+    def find_median(self):
+        if len(self.small) > len(self.large):
+            return -self.small[0]
+        return (-self.small[0] + self.large[0]) / 2
+finder = MedianFinder()
+numbers = [5, 15, 1, 3]
+for num in numbers:
+    finder.add_number(num)
+    print("Current Median:", finder.find_median())
+#3. Find Bridges in an Undirected Graph
+def find_bridges(vertices, edges):
+    graph = [[] for _ in range(vertices)]
+    for u, v in edges:
+        graph[u].append(v)
+        graph[v].append(u)
+    discovery = [-1] * vertices
+    low = [0] * vertices
+    timer = 0
+    bridges = []
+    def dfs(node, parent):
+        nonlocal timer
+        discovery[node] = low[node] = timer
+        timer += 1
+        for neighbor in graph[node]:
+            if neighbor == parent:
+                continue
+            if discovery[neighbor] == -1:
+                dfs(neighbor, node)
+                low[node] = min(low[node], low[neighbor])
+                if low[neighbor] > discovery[node]:
+                    bridges.append((node, neighbor))
+            else:
+                low[node] = min(low[node], discovery[neighbor])
+    for node in range(vertices):
+        if discovery[node] == -1:
+            dfs(node, -1)
+    return bridges
+vertices = 5
+edges = [(0, 1), (1, 2), (2, 0), (1, 3), (3, 4)]
+print("Bridges:", find_bridges(vertices, edges))
+#4. Articulation Points in a Graph
+def articulation_points(vertices, edges):
+    graph = [[] for _ in range(vertices)]
+    for u, v in edges:
+        graph[u].append(v)
+        graph[v].append(u)
+    discovery = [-1] * vertices
+    low = [0] * vertices
+    parent = [-1] * vertices
+    result = set()
+    timer = 0
+    def dfs(node):
+        nonlocal timer
+        discovery[node] = low[node] = timer
+        timer += 1
+        children = 0
+        for neighbor in graph[node]:
+            if discovery[neighbor] == -1:
+                parent[neighbor] = node
+                children += 1
+                dfs(neighbor)
+                low[node] = min(low[node], low[neighbor])
+                if parent[node] == -1 and children > 1:
+                    result.add(node)
+                if parent[node] != -1 and low[neighbor] >= discovery[node]:
+                    result.add(node)
+            elif neighbor != parent[node]:
+                low[node] = min(low[node], discovery[neighbor])
+    for node in range(vertices):
+        if discovery[node] == -1:
+            dfs(node)
+    return sorted(result)
+vertices = 5
+edges = [(0, 1), (1, 2), (2, 0), (1, 3), (3, 4)]
+print("Articulation Points:", articulation_points(vertices, edges))
+#5. Wildcard Pattern Matching
+def wildcard_matching(text, pattern):
+    m = len(text)
+    n = len(pattern)
+    dp = [[False] * (n + 1) for _ in range(m + 1)]
+    dp[0][0] = True
+    for j in range(1, n + 1):
+        if pattern[j - 1] == '*':
+            dp[0][j] = dp[0][j - 1]
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if pattern[j - 1] == '*':
+                dp[i][j] = dp[i][j - 1] or dp[i - 1][j]
+            elif pattern[j - 1] == '?' or text[i - 1] == pattern[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+    return dp[m][n]
+text = input("Enter text: ")
+pattern = input("Enter pattern: ")
+print("Pattern Matches:", wildcard_matching(text, pattern))
+#6. Count Inversions in an Array
+def merge_count(arr):
+    if len(arr) <= 1:
+        return arr, 0
+    mid = len(arr) // 2
+    left, left_count = merge_count(arr[:mid])
+    right, right_count = merge_count(arr[mid:])
+    merged = []
+    i = j = 0
+    count = left_count + right_count
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            merged.append(left[i])
+            i += 1
+        else:
+            merged.append(right[j])
+            count += len(left) - i
+            j += 1
+    merged.extend(left[i:])
+    merged.extend(right[j:])
+    return merged, count
+arr = list(map(int, input("Enter array: ").split()))
+_, inversions = merge_count(arr)
+print("Inversion Count:", inversions)
+#7. Maximum XOR of Two Numbers
+def maximum_xor(nums):
+    if len(nums) < 2:
+        return 0
+    maximum = 0
+    mask = 0
+    for bit in range(max(nums).bit_length() - 1, -1, -1):
+        mask |= (1 << bit)
+        prefixes = {num & mask for num in nums}
+        candidate = maximum | (1 << bit)
+        if any((candidate ^ prefix) in prefixes for prefix in prefixes):
+            maximum = candidate
+    return maximum
+arr = list(map(int, input("Enter numbers: ").split()))
+if any(num < 0 for num in arr):
+    print("Please enter non-negative integers")
+else:
+    print("Maximum XOR:", maximum_xor(arr))
+#8. Burst Balloons (Interval Dynamic Programming)
+def max_coins(nums):
+    values = [1] + nums + [1]
+    n = len(values)
+    dp = [[0] * n for _ in range(n)]
+    for length in range(2, n):
+        for left in range(n - length):
+            right = left + length
+            for last in range(left + 1, right):
+                coins = (
+                    values[left] *
+                    values[last] *
+                    values[right]
+                )
+                coins += dp[left][last] + dp[last][right]
+                dp[left][right] = max(
+                    dp[left][right],
+                    coins
+                )
+    return dp[0][n - 1]
+nums = list(map(int, input("Enter balloon values: ").split()))
+print("Maximum Coins:", max_coins(nums))
+#9. Regular Expression Matching(Topic: Dynamic Programming, String Algorithms)
+def regex_match(text, pattern):
+    m = len(text)
+    n = len(pattern)
+    dp = [[False] * (n + 1) for _ in range(m + 1)]
+    dp[0][0] = True
+    for j in range(2, n + 1):
+        if pattern[j - 1] == '*':
+            dp[0][j] = dp[0][j - 2]
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if pattern[j - 1] == '*':
+                dp[i][j] = dp[i][j - 2]
+                previous = pattern[j - 2]
+                if previous == '.' or previous == text[i - 1]:
+                    dp[i][j] |= dp[i - 1][j]
+            elif pattern[j - 1] == '.' or pattern[j - 1] == text[i - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+    return dp[m][n]
+text = input("Enter text: ")
+pattern = input("Enter pattern: ")
+print("Regex Match:", regex_match(text, pattern))
+#10. Maximum Profit with at Most Two Stock Transactions
+def max_profit(prices):
+    if not prices:
+        return 0
+    buy1 = float("-inf")
+    buy2 = float("-inf")
+    sell1 = 0
+    sell2 = 0
+    for price in prices:
+        buy1 = max(buy1, -price)
+        sell1 = max(sell1, buy1 + price)
+        buy2 = max(buy2, sell1 - price)
+        sell2 = max(sell2, buy2 + price)
+    return sell2
+prices = list(map(int, input("Enter stock prices: ").split()))
+print("Maximum Profit:", max_profit(prices))
+
+
