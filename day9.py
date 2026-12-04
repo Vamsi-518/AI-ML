@@ -2024,4 +2024,255 @@ def max_profit(prices):
 prices = list(map(int, input("Enter stock prices: ").split()))
 print("Maximum Profit:", max_profit(prices))
 
+#Infosys Python Coding Practice – Set 10
+
+#1. Find K Closest Elements
+def k_closest(arr, k, x):
+    left, right = 0, len(arr) - k
+    while left < right:
+        mid = (left + right) // 2
+        if x - arr[mid] > arr[mid + k] - x:
+            left = mid + 1
+        else:
+            right = mid
+    return arr[left:left + k]
+arr = list(map(int, input("Enter sorted array: ").split()))
+k = int(input("Enter k: "))
+x = int(input("Enter target: "))
+if 1 <= k <= len(arr):
+    print("K Closest Elements:", k_closest(arr, k, x))
+else:
+    print("Invalid k")
+#2. Find All Duplicate Numbers
+def find_duplicates(arr):
+    frequency = {}
+    for num in arr:
+        frequency[num] = frequency.get(num, 0) + 1
+    return [num for num, count in frequency.items() if count > 1]
+arr = list(map(int, input("Enter numbers: ").split()))
+print("Duplicate Numbers:", find_duplicates(arr))
+#3. Find the Celebrity in a Party
+def find_celebrity(matrix):
+    n = len(matrix)
+    if n == 0:
+        return -1
+    candidate = 0
+    for i in range(1, n):
+        if matrix[candidate][i] == 1:
+            candidate = i
+    for i in range(n):
+        if i != candidate:
+            if matrix[candidate][i] == 1 or matrix[i][candidate] == 0:
+                return -1
+    return candidate
+matrix = [
+    [0, 1, 1],
+    [0, 0, 0],
+    [0, 1, 0]
+]
+result = find_celebrity(matrix)
+if result == -1:
+    print("No Celebrity Found")
+else:
+    print("Celebrity Index:", result)
+#4. Find Minimum Cost to Connect Ropes
+import heapq
+def minimum_cost(ropes):
+    if len(ropes) <= 1:
+        return 0
+    heapq.heapify(ropes)
+    total_cost = 0
+    while len(ropes) > 1:
+        first = heapq.heappop(ropes)
+        second = heapq.heappop(ropes)
+        cost = first + second
+        total_cost += cost
+        heapq.heappush(ropes, cost)
+    return total_cost
+ropes = list(map(int, input("Enter rope lengths: ").split()))
+if any(length < 0 for length in ropes):
+    print("Rope lengths must be non-negative")
+else:
+    print("Minimum Cost:", minimum_cost(ropes))
+#5. Find Minimum Number of Refueling Stops
+import heapq
+def min_refuel_stops(target, start_fuel, stations):
+    stations = sorted(stations)
+    max_heap = []
+    fuel = start_fuel
+    previous = 0
+    stops = 0
+    for position, capacity in stations + [(target, 0)]:
+        fuel -= position - previous
+        while fuel < 0 and max_heap:
+            fuel += -heapq.heappop(max_heap)
+            stops += 1
+        if fuel < 0:
+            return -1
+        heapq.heappush(max_heap, -capacity)
+        previous = position
+    return stops
+target = int(input("Enter target distance: "))
+start_fuel = int(input("Enter starting fuel: "))
+n = int(input("Enter number of stations: "))
+stations = []
+for _ in range(n):
+    position, fuel = map(int, input().split())
+    stations.append((position, fuel))
+print("Minimum Refueling Stops:",
+      min_refuel_stops(target, start_fuel, stations))
+#6. Minimum Insertions to Make a String Palindrome
+def minimum_insertions(s):
+    n = len(s)
+    reversed_s = s[::-1]
+    dp = [[0] * (n + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        for j in range(1, n + 1):
+            if s[i - 1] == reversed_s[j - 1]:
+                dp[i][j] = 1 + dp[i - 1][j - 1]
+            else:
+                dp[i][j] = max(
+                    dp[i - 1][j],
+                    dp[i][j - 1]
+                )
+    return n - dp[n][n]
+s = input("Enter a string: ")
+print("Minimum Insertions:", minimum_insertions(s))
+#7. Word Search in a 2D Grid
+def word_exists(board, word):
+    if not word:
+        return True
+    rows = len(board)
+    if rows == 0:
+        return False
+    cols = len(board[0])
+    if any(len(row) != cols for row in board):
+        return False
+    def dfs(row, col, index):
+        if index == len(word):
+            return True
+        if (row < 0 or col < 0 or
+                row >= rows or col >= cols or
+                board[row][col] != word[index]):
+            return False
+        char = board[row][col]
+        board[row][col] = "#"
+        found = (
+            dfs(row + 1, col, index + 1) or
+            dfs(row - 1, col, index + 1) or
+            dfs(row, col + 1, index + 1) or
+            dfs(row, col - 1, index + 1)
+        )
+        board[row][col] = char
+        return found
+    for i in range(rows):
+        for j in range(cols):
+            if dfs(i, j, 0):
+                return True
+    return False
+board = [
+    ["A", "B", "C", "E"],
+    ["S", "F", "C", "S"],
+    ["A", "D", "E", "E"]
+]
+word = input("Enter word to search: ")
+print("Word Exists:", word_exists(board, word))
+#8. Find Peak Element
+def find_peak(arr):
+    left = 0
+    right = len(arr) - 1
+    while left < right:
+        mid = (left + right) // 2
+        if arr[mid] < arr[mid + 1]:
+            left = mid + 1
+        else:
+            right = mid
+    return left
+arr = list(map(int, input("Enter array: ").split()))
+if not arr:
+    print("Array is empty")
+else:
+    index = find_peak(arr)
+    print("Peak Index:", index)
+    print("Peak Element:", arr[index])
+#9. Count Smaller Elements After Each Element
+def count_smaller(nums):
+    n = len(nums)
+    result = [0] * n
+    indexed = list(enumerate(nums))
+    def merge_sort(items):
+        if len(items) <= 1:
+            return items
+        mid = len(items) // 2
+        left = merge_sort(items[:mid])
+        right = merge_sort(items[mid:])
+        merged = []
+        i = j = 0
+        smaller_count = 0
+        while i < len(left) and j < len(right):
+            if left[i][1] <= right[j][1]:
+                result[left[i][0]] += smaller_count
+                merged.append(left[i])
+                i += 1
+            else:
+                smaller_count += 1
+                merged.append(right[j])
+                j += 1
+        while i < len(left):
+            result[left[i][0]] += smaller_count
+            merged.append(left[i])
+            i += 1
+        merged.extend(right[j:])
+        return merged
+    merge_sort(indexed)
+    return result
+arr = list(map(int, input("Enter array: ").split()))
+print("Smaller Elements Count:", count_smaller(arr))
+#10. Implement LFU Cache Topic: Hashing, Frequency Counting, Ordered Dictionary
+from collections import defaultdict, OrderedDict
+class LFUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.values = {}
+        self.frequencies = {}
+        self.groups = defaultdict(OrderedDict)
+        self.min_frequency = 0
+    def get(self, key):
+        if key not in self.values:
+            return -1
+        self._update_frequency(key)
+        return self.values[key]
+    def put(self, key, value):
+        if self.capacity <= 0:
+            return
+        if key in self.values:
+            self.values[key] = value
+            self._update_frequency(key)
+            return
+        if len(self.values) >= self.capacity:
+            key_to_remove, _ = self.groups[
+                self.min_frequency
+            ].popitem(last=False)
+            del self.values[key_to_remove]
+            del self.frequencies[key_to_remove]
+        self.values[key] = value
+        self.frequencies[key] = 1
+        self.groups[1][key] = None
+        self.min_frequency = 1
+    def _update_frequency(self, key):
+        frequency = self.frequencies[key]
+        del self.groups[frequency][key]
+        if not self.groups[frequency] and self.min_frequency == frequency:
+            self.min_frequency += 1
+        new_frequency = frequency + 1
+        self.frequencies[key] = new_frequency
+        self.groups[new_frequency][key] = None
+cache = LFUCache(2)
+cache.put(1, 10)
+cache.put(2, 20)
+print(cache.get(1))
+cache.put(3, 30)
+print(cache.get(2))
+print(cache.get(3))
+print(cache.get(1))
 
