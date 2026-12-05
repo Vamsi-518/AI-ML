@@ -129,7 +129,7 @@ num1 = Number(10)
 num2 = Number(20)
 print(num1 + num2)
 """
-
+"""
 #Infosys Advanced Python Coding – Next 10 Programs
 
 #1. Longest Substring Without Repeating Characters
@@ -2275,4 +2275,421 @@ cache.put(3, 30)
 print(cache.get(2))
 print(cache.get(3))
 print(cache.get(1))
+"""
+#set 12
+"""
+#merge over lapping intervals
+n =int(input())
+intervals=[]
+for i in range(n):
+    start,end=map(int,input().split())
+    intervals.append([start,end])
 
+intervals.sort()
+results=[]
+for start,end in intervals:
+    if not results or results[-1][1]<start:
+        results.append([start,end])
+    else:
+        results[-1][1]=max(results[-1][1],end)  
+for start,end in results:
+    print(start,end)
+"""
+"""
+#minimum number of platforms required
+def min_platforms(arrivals,departures):
+    arrivals.sort()
+    departures.sort()
+    platforms=1
+    max_platforms=1
+    i=1
+    j=0
+    while i<len(arrivals) and j<len(departures):
+        if arrivals[i]<=departures[j]:
+            platforms+=1
+            i+=1
+        else:
+            platforms-=1
+            j+=1
+        max_platforms=max(max_platforms,platforms)
+        return max_platforms
+arrivals=[900,940,950,1100,1500,1800] 
+"""
+"""
+#minimum operations to convert a string
+def edit_distance(str1,str2):
+    m=len(str1)
+    n=len(str2)
+    dp=[[0]*(n+1) for _ in range(m+1)]
+    for i in range(m+1):
+        for j in range(n+1):
+            if i==0:
+                dp[i][j]=j
+            elif j==0:
+                dp[i][j]=i
+            elif str1[i-1]==str2[j-1]:
+                dp[i][j]=dp[i-1][j-1]
+            else:
+                dp[i][j]=1+min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1])
+    return dp[m][n]
+str1=input("Enter first string: ")
+str2=input("Enter second string: ")
+print("Minimum Operations:", edit_distance(str1,str2))
+"""
+"""
+#longest increasing subsequence
+from bisect import bisect_left
+def longest_increasing_subsequence(arr):
+    dp = []
+    for num in arr:
+        pos = bisect_left(dp,num)
+        if pos == len(dp):
+            dp.append(num)
+    return len(dp)
+n=int(input("Enter number of elements: "))
+arr=list(map(int,input("Enter elements: ").split()))
+print("Length of Longest Increasing Subsequence:", longest_increasing_subsequence(arr))
+"""
+"""
+#maximum  profit from multiple transactions
+def max_profit(prices):
+    profit=0
+    for i in range(1,len(prices)):
+        if prices[i]>prices[i-1]:
+            profit+=prices[i]-prices[i-1]
+            return profit
+n=int(input())
+prices=list(map(int,input().split()))
+print("Maximum Profit:",max_profit(prices))
+"""
+"""
+
+#Banking management System
+#create bank account,despoit,withdraw,check balance,transfer money, transaction history
+class BankAccount:
+    def __init__(self, account_number, account_holder):
+        self.account_number = account_number
+        self.account_holder = account_holder
+        self.balance = 0
+        self.transaction_history = []
+    def deposit(self, amount):
+        if amount <= 0:
+            print("Deposit amount must be positive.")
+            return
+        self.balance += amount
+        self.transaction_history.append(f"Deposited: {amount}")
+    def withdraw(self, amount):
+        if amount <= 0:
+            print("Withdrawal amount must be positive.")
+            return
+        if amount > self.balance:
+            print("Insufficient balance.")
+            return
+        self.balance -= amount
+        self.transaction_history.append(f"Withdrew: {amount}")  
+    def check_balance(self):
+        return self.balance
+    def transfer(self, amount, recipient_account):
+            if amount <= 0:
+                print("Transfer amount must be positive.")
+                return
+            if amount >self.balance:
+                print("Insufficient balance for transfer.")
+                return
+            self.balance -= amount
+            recipient_account.balance += amount
+            self.transaction_history.append(f"Transferred: {amount} to {recipient_account.account_number}")
+            recipient_account.transaction_history.append(f"Received: {amount} from {self.account_number}")
+            def get_transaction_history(self):
+                return self.transaction_history
+account1 = BankAccount("123456", "vamsi")
+account2 = BankAccount("654321", "naga")
+account3 = BankAccount("789012", "sai")
+account4 = BankAccount("345678", "kumar")
+account1.deposit(100000)
+account1.withdraw(20000)
+account2.deposit(50000)
+account3.deposit(100000)
+account4.deposit(50000)
+account1.transfer(30000, account2)
+account2.deposit(5000)
+account3.withdraw(22222)
+account4.withdraw(16500)
+print("Account 1 Balance:", account1.check_balance())
+print("Account 2 Balance:", account2.check_balance())
+print("Account 3 Balance:", account3.check_balance())
+print("Account 4 Balance:", account4.check_balance())
+print("Account 1 Transaction History:", account1.transaction_history)
+print("Account 2 Transaction History:", account2.transaction_history)
+print("Account 3 Transaction History:", account3.transaction_history)
+print("Account 4 Transaction History:", account4.transaction_history)
+"""
+"""
+
+#largest commom sequence
+text1 = input().strip()
+text2 = input().strip()
+
+n=len(text1)
+m=len(text2)
+previous =  [[0]*(m+1) for _ in range(n+1)]
+for i in range(1,n+1):
+    current = [0]*(m+1)
+    for j in range(1,m+1):
+        if text1[i-1]==text2[j-1]:
+            current[j]=1+previous[j-1]
+        else:
+            current[j]=max(previous[j],current[j-1])
+    previous=current
+print("Length of Longest Common Subsequence:", previous[m])
+"""
+"""
+#triangle minimum path sum with one jump
+n=int(input())
+grid = []
+for i in range(n):
+    row = list(map(int, input().split()))
+    grid.append(row)
+INF =float("inf")
+dp0 = [[INF]*(n+1) for _ in range(n+1)]
+dp1 = [[INF]*(n+1) for _ in range(n+1)]
+dp0[0][0] = grid[0][0]
+for i in range(n):
+    for j in range(i+1):
+        if i+1<n:
+            dp0[i+1][j] = min(dp0[i+1][j], dp0[i][j]+grid[i+1][j])
+            dp0[i+1][j+1] = min(dp0[i+1][j+1], dp0[i][j]+grid[i+1][j+1])
+        if i+2<n:
+            dp1[i+2][j] = min(dp1[i+2][j], dp0[i][j]+grid[i+2][j])
+            dp1[i+2][j+1] = min(dp1[i+2][j+1], dp0[i][j]+grid[i+2][j+1])
+    result = min(min(dp0[n-1]), min(dp1[n-1]))
+print("Minimum Path Sum with One Jump:", result)
+"""
+"""
+#Quantum core  parity
+MOD = 10**9+7
+n = int(input())
+dp = [[0,0] for _ in range(2)]
+dp[0][0]=1
+dp[0][1]=1
+dp[1][0]=1
+for i in range(1,n):
+    new=[[0,0] for _ in range(2)]
+    for last in range(2):
+        for parity in range(2):
+            ways=dp[last][parity]
+            if last==0:
+                new[1][parity]=(
+                    new[1][parity]+ways
+                ) % MOD
+                new[0][1-parity]=(
+                    new[0][1-parity]+ways
+                )% MOD
+                new[0][parity]=(
+                    new[0][parity]+ways
+                ) % MOD
+dp = new
+answer = (dp[0][0] + dp [1][0]%MOD)
+"""
+"""
+#employee payroll management
+class employee:
+    def __init__(self,emp_id,name,basic_salary):
+        self.emp_id=emp_id
+        self.name=name
+        self.basic_salary=basic_salary
+    def calculator_salary(self):
+        hra =self.basic_salary*0.20
+        da =self.basic_salary*0.10
+        pf =self.basic_salary*0.12
+        gross=self.basic_salary+hra+da
+        net=gross-pf
+        return gross, net, pf
+    def display(self):
+        gross,pf,net=self.calculator_salary()
+        print("/n emp id:",self.emp_id)
+        print("name:",self.name)
+        print("basic salary:",self.basic_salary)
+        print("gross salary:",self.gross)
+        print("PF",pf)
+        print("net salary:",net)
+employees = []
+n = int(input("Number of employees: "))
+for i in range(n):
+    emp_id = input("Employee ID: ")
+    name = input("Employee Name: ")
+    salary = float(input("Basic Salary: "))
+    if salary < 0:
+        print("Invalid salary")
+        continue
+    employees.append(employee(emp_id, name, salary))
+for employee in employees:
+    employee.display()
+"""
+"""
+#online ticket booking
+
+class ticketbooking:
+    def __init__(self,total_seats):
+        self.total_seats=total_seats
+        self.bookings={}
+    def book(self, name, seats):
+        if seats <=0:
+            print("Invalid seat count")
+            return
+        booked = sum(self.bookings.values())
+        available=self.total_seats - booked
+        if seats > available:
+            print("Not enough seats")
+            return
+        self.bookings[name] = self.bookings.get(name,0)+seats
+        print("booking successful")
+
+    def cancel(self, name):
+        if name not in self .bookings:
+            print("booking not found")
+        else:
+            del self.bookings[name]
+            print("booking cancelled")
+    def display(self):
+        booked = sum(self.bookings.values())
+        print("Total Seats:", self.total_seats)
+        print("Booked Seats:", booked)
+        print("Available Seats:", self.total_seats - booked)
+        for name, seats in self.bookings.items():
+            print(name, "-", seats) 
+system = ticketbooking(100)
+while True:
+    print("\n1.book ticket")
+    print("2.cancel booking")
+    print("3.view details")
+    print("4.exit")
+
+    choice =input("choice: ")
+    if choice =="1":
+        name=input("passenger name:")
+        seats=int(input("number of seats:"))
+        system.book(name,seats)
+    elif choice =="2":
+        name=input("passenger name:")
+        system.cancel(name)
+    elif choice =="3":
+        system.display()
+    elif choice =="4":
+        break
+    else:
+        print("Invalid choice")
+"""
+"""
+
+#ATM simulation
+
+balance = 100000
+correct_pin = "2158"
+attempts =2
+while attempts > 0:
+    pin = input("Enter PIN:")
+    if pin == correct_pin:
+        print("Login successful")
+        break
+    attempts -=1
+    print("Incorrect PIN. Attempts left:", attempts)
+else:
+    print("card blocked")
+    raise SystemExit
+while True:
+    print("\n1.checkbalance")
+    print("2.deposit")
+    print("3.withdraw")
+    print("4.Exit")
+    choice = input("Choice: ")
+    if choice == "1":
+        print("Balance:", balance)
+    elif choice == "2":
+        amount = float(input("Deposit amount: "))
+        if amount > 0:
+            balance += amount
+            print("Deposit successful")
+        else:
+            print("Invalid amount")
+    elif choice == "3":
+        amount = float(input("Withdrawal amount: "))
+        if amount <= 0:
+            print("Invalid amount")
+        elif amount > balance:
+            print("Insufficient balance")
+        else:
+            balance -= amount
+            print("Collect your cash")
+    elif choice == "4":
+        print("Thank you")
+        break
+    else:
+        print("Invalid option")
+"""
+"""
+#armstrong number
+def is_armstrong(n):
+    if n<0:
+        return False
+    original=n
+    digit=len(str())
+    total=0
+    while n>0:
+        digit=n%10
+        total += digit ** digit 
+        n//=10
+    return total == original
+n=int(input())
+if is_armstrong(n):
+    print("Not a Armstrong number")
+else:
+    print("Armstrong number")
+"""
+"""
+#matrix spiral traversal
+n, m = map(int, input().split())
+matrix = [
+    list(map(int, input().split()))
+    for _ in range(n)
+]
+top, bottom = 0, n - 1
+left, right = 0, m - 1
+result = []
+while top <= bottom and left <= right:
+    for j in range(left, right + 1):
+        result.append(matrix[top][j])
+    top += 1
+    for i in range(top, bottom + 1):
+        result.append(matrix[i][right])
+    right -= 1
+    if top <= bottom:
+        for j in range(right, left - 1, -1):
+            result.append(matrix[bottom][j])
+        bottom -= 1
+    if left <= right:
+        for i in range(bottom, top - 1, -1):
+            result.append(matrix[i][left])
+        left += 1
+print(*result)
+"""
+
+#employee performance and ranking system
+n, k=map(int, input().split())
+employees =[]
+for _ in range(n):
+    data = input().split()
+    emp_id= data[0]
+    name = data[1]
+    marks=list(map(int,data[2:]))
+    if len(marks) !=3 or any(x < 0 or x > 100 for x in marks):
+        continue
+    total =sum(marks)
+    percentage=total/3
+    employees.append(
+        (name, total,percentage)
+   )
+employees.sort(key=lambda x:(-x[1],x[0]))
+for rank,employee in enumerate(employees[:k],1):
+    name, total, percentage = employee
+    print(f"Rank {rank}:{name}{total}{percentage:.2f}")
