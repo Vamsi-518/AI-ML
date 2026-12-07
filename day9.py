@@ -2693,3 +2693,301 @@ employees.sort(key=lambda x:(-x[1],x[0]))
 for rank,employee in enumerate(employees[:k],1):
     name, total, percentage = employee
     print(f"Rank {rank}:{name}{total}{percentage:.2f}")
+
+
+#Infosys Python Coding Practice – Set 13 (121–130)
+
+#1. Longest Bitonic Subsequence
+def longest_bitonic(arr):
+    n = len(arr)
+    inc = [1] * n
+    dec = [1] * n
+    for i in range(n):
+        for j in range(i):
+            if arr[j] < arr[i]:
+                inc[i] = max(inc[i], inc[j] + 1)
+    for i in range(n - 1, -1, -1):
+        for j in range(i + 1, n):
+            if arr[j] < arr[i]:
+                dec[i] = max(dec[i], dec[j] + 1)
+    return max((inc[i] + dec[i] - 1 for i in range(n)), default=0)
+arr = list(map(int, input("Enter numbers: ").split()))
+print("Longest bitonic subsequence:", longest_bitonic(arr))
+
+#2. Minimum Cost to Cut a Stick
+def min_cost_cut(length, cuts):
+    cuts = sorted([0] + cuts + [length])
+    n = len(cuts)
+    dp = [[0] * n for _ in range(n)]
+    for gap in range(2, n):
+        for i in range(n - gap):
+            j = i + gap
+            dp[i][j] = float("inf")
+            for k in range(i + 1, j):
+                cost = (
+                    dp[i][k] + dp[k][j]
+                    + cuts[j] - cuts[i]
+                )
+                dp[i][j] = min(dp[i][j], cost)
+    return dp[0][n - 1]
+length = int(input("Enter stick length: "))
+cuts = list(map(int, input("Enter cut positions: ").split()))
+print("Minimum cutting cost:", min_cost_cut(length, cuts))
+
+#3. Count Ways to Reach a Given Score
+def count_ways(score):
+    moves = [3, 5, 10]
+    dp = [0] * (score + 1)
+    dp[0] = 1
+    for move in moves:
+        for i in range(move, score + 1):
+            dp[i] += dp[i - move]
+    return dp[score]
+score = int(input("Enter target score: "))
+print("Number of ways:", count_ways(score))
+#4. Maximum XOR Subarray
+def maximum_xor_subarray(arr):
+    max_xor = 0
+    prefix_xor = 0
+    prefixes = {0}
+    for num in arr:
+        prefix_xor ^= num
+        for previous in prefixes:
+            max_xor = max(max_xor, prefix_xor ^ previous)
+        prefixes.add(prefix_xor)
+    return max_xor
+arr = list(map(int, input("Enter numbers: ").split()))
+print("Maximum XOR:", maximum_xor_subarray(arr))
+#5. Smallest Missing Positive Number
+def smallest_missing_positive(arr):
+    n = len(arr)
+    for i in range(n):
+        while (
+            1 <= arr[i] <= n
+            and arr[arr[i] - 1] != arr[i]
+        ):
+            correct_index = arr[i] - 1
+            arr[i], arr[correct_index] = (
+                arr[correct_index], arr[i]
+            )
+    for i in range(n):
+        if arr[i] != i + 1:
+            return i + 1
+    return n + 1
+arr = list(map(int, input("Enter numbers: ").split()))
+print("Smallest missing positive:", smallest_missing_positive(arr))
+#6. Minimum Jumps to Reach the End
+def min_jumps(arr):
+    n = len(arr)
+    if n <= 1:
+        return 0
+    if arr[0] == 0:
+        return -1
+    jumps = 0
+    current_end = 0
+    farthest = 0
+    for i in range(n - 1):
+        farthest = max(farthest, i + arr[i])
+        if i == current_end:
+            if farthest == current_end:
+                return -1
+            jumps += 1
+            current_end = farthest
+            if current_end >= n - 1:
+                return jumps
+    return -1
+arr = list(map(int, input("Enter jump values: ").split()))
+print("Minimum jumps:", min_jumps(arr))
+#7. Count Palindromic Subsequences
+def count_palindromes(s):
+    n = len(s)
+    if n == 0:
+        return 0
+    dp = [[0] * n for _ in range(n)]
+    for i in range(n):
+        dp[i][i] = 1
+    for length in range(2, n + 1):
+        for i in range(n - length + 1):
+            j = i + length - 1
+            if s[i] == s[j]:
+                dp[i][j] = (
+                    dp[i + 1][j] + dp[i][j - 1] + 1
+                )
+            else:
+                dp[i][j] = (
+                    dp[i + 1][j] + dp[i][j - 1]
+                    - dp[i + 1][j - 1]
+                )
+    return dp[0][n - 1]
+s = input("Enter a string: ")
+print("Palindromic subsequences:", count_palindromes(s))
+#8. Minimum Swaps to Sort an Array
+def minimum_swaps(arr):
+    n = len(arr)
+    indexed = sorted(
+        [(value, index) for index, value in enumerate(arr)]
+    )
+    visited = [False] * n
+    swaps = 0
+    for i in range(n):
+        if visited[i] or indexed[i][1] == i:
+            continue
+        cycle_size = 0
+        j = i
+        while not visited[j]:
+            visited[j] = True
+            j = indexed[j][1]
+            cycle_size += 1
+        swaps += cycle_size - 1
+    return swaps
+arr = list(map(int, input("Enter numbers: ").split()))
+print("Minimum swaps:", minimum_swaps(arr))
+#9. Implement Deque Using a Circular Array
+class Deque:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.arr = [None] * capacity
+        self.front = -1
+        self.rear = -1
+        self.size = 0
+    def is_empty(self):
+        return self.size == 0
+    def is_full(self):
+        return self.size == self.capacity
+    def insert_front(self, value):
+        if self.is_full():
+            print("Deque is full")
+            return
+        if self.is_empty():
+            self.front = self.rear = 0
+        else:
+            self.front = (self.front - 1) % self.capacity
+        self.arr[self.front] = value
+        self.size += 1
+    def insert_rear(self, value):
+        if self.is_full():
+            print("Deque is full")
+            return
+        if self.is_empty():
+            self.front = self.rear = 0
+        else:
+            self.rear = (self.rear + 1) % self.capacity
+        self.arr[self.rear] = value
+        self.size += 1
+    def delete_front(self):
+        if self.is_empty():
+            print("Deque is empty")
+            return
+        value = self.arr[self.front]
+        self.arr[self.front] = None
+        self.size -= 1
+        if self.is_empty():
+            self.front = self.rear = -1
+        else:
+            self.front = (self.front + 1) % self.capacity
+        return value
+    def delete_rear(self):
+        if self.is_empty():
+            print("Deque is empty")
+            return
+        value = self.arr[self.rear]
+        self.arr[self.rear] = None
+        self.size -= 1
+        if self.is_empty():
+            self.front = self.rear = -1
+        else:
+            self.rear = (self.rear - 1) % self.capacity
+        return value
+    def display(self):
+        result = []
+        for i in range(self.size):
+            index = (self.front + i) % self.capacity
+            result.append(self.arr[index])
+        print("Deque:", result)
+capacity = int(input("Enter deque capacity: "))
+dq = Deque(capacity)
+
+while True:
+    print("\n1.Insert Front")
+    print("2.Insert Rear")
+    print("3.Delete Front")
+    print("4.Delete Rear")
+    print("5.Display")
+    print("6.Exit")
+    choice = int(input("Enter choice: "))
+    if choice == 1:
+        value = int(input("Enter value: "))
+        dq.insert_front(value)
+    elif choice == 2:
+        value = int(input("Enter value: "))
+        dq.insert_rear(value)
+    elif choice == 3:
+        print("Deleted:", dq.delete_front())
+    elif choice == 4:
+        print("Deleted:", dq.delete_rear())
+    elif choice == 5:
+        dq.display()
+    elif choice == 6:
+        break
+    else:
+        print("Invalid choice")
+#10. Dinic's Algorithm – Maximum Flow
+from collections import deque
+class Dinic:
+    def __init__(self, n):
+        self.n = n
+        self.graph = [[] for _ in range(n)]
+        self.level = [-1] * n
+        self.pointer = [0] * n
+    def add_edge(self, u, v, capacity):
+        forward = [v, capacity, None]
+        backward = [u, 0, forward]
+        forward[2] = backward
+        self.graph[u].append(forward)
+        self.graph[v].append(backward)
+    def bfs(self, source, sink):
+        self.level = [-1] * self.n
+        queue = deque([source])
+        self.level[source] = 0
+        while queue:
+            u = queue.popleft()
+            for edge in self.graph[u]:
+                v, capacity, reverse = edge
+                if capacity > 0 and self.level[v] == -1:
+                    self.level[v] = self.level[u] + 1
+                    queue.append(v)
+        return self.level[sink] != -1
+    def dfs(self, u, sink, flow):
+        if u == sink:
+            return flow
+        while self.pointer[u] < len(self.graph[u]):
+            edge = self.graph[u][self.pointer[u]]
+            v, capacity, reverse = edge
+            if capacity > 0 and self.level[v] == self.level[u] + 1:
+                pushed = self.dfs(v, sink, min(flow, capacity))
+                if pushed > 0:
+                    edge[1] -= pushed
+                    reverse[1] += pushed
+                    return pushed
+            self.pointer[u] += 1
+        return 0
+    def max_flow(self, source, sink):
+        if source == sink:
+            return 0
+        total_flow = 0
+        INF = float("inf")
+        while self.bfs(source, sink):
+            self.pointer = [0] * self.n
+            while True:
+                pushed = self.dfs(source, sink, INF)
+                if pushed == 0:
+                    break
+                total_flow += pushed
+        return total_flow
+n, m = map(int, input("Enter vertices and edges: ").split())
+dinic = Dinic(n)
+for _ in range(m):
+    u, v, capacity = map(int, input().split())
+    dinic.add_edge(u, v, capacity)
+source, sink = map(int, input("Enter source and sink: ").split())
+print("Maximum flow:", dinic.max_flow(source, sink))
