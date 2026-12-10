@@ -1,0 +1,117 @@
+{
+    "vocabulary": [
+        "a",
+        "artificial",
+        "changing",
+        "data",
+        "deep",
+        "for",
+        "intelligence",
+        "is",
+        "language",
+        "learning",
+        "machine",
+        "make",
+        "networks",
+        "neural",
+        "of",
+        "part",
+        "popular",
+        "predictions",
+        "programming",
+        "python",
+        "technology",
+        "to",
+        "useful",
+        "uses"
+    ],
+    "model": {
+        "<START>": {
+            "python": 3,
+            "machine": 2,
+            "deep": 1,
+            "artificial": 1
+        },
+        "python": {
+            "is": 3
+        },
+        "is": {
+            "a": 1,
+            "useful": 1,
+            "part": 1,
+            "changing": 1,
+            "popular": 1
+        },
+        "a": {
+            "programming": 1
+        },
+        "programming": {
+            "language": 1
+        },
+        "language": {
+            "<END>": 1
+        },
+        "useful": {
+            "for": 1
+        },
+        "for": {
+            "machine": 1,
+            "artificial": 1
+        },
+        "machine": {
+            "learning": 3
+        },
+        "learning": {
+            "<END>": 1,
+            "is": 1,
+            "uses": 2
+        },
+        "part": {
+            "of": 1
+        },
+        "of": {
+            "artificial": 1
+        },
+        "artificial": {
+            "intelligence": 3
+        },
+        "intelligence": {
+            "<END>": 2,
+            "is": 1
+        },
+        "deep": {
+            "learning": 1
+        },
+        "uses": {
+            "neural": 1,
+            "data": 1
+        },
+        "neural": {
+            "networks": 1
+        },
+        "networks": {
+            "<END>": 1
+        },
+        "changing": {
+            "technology": 1
+        },
+        "technology": {
+            "<END>": 1
+        },
+        "popular": {
+            "for": 1
+        },
+        "data": {
+            "to": 1
+        },
+        "to": {
+            "make": 1
+        },
+        "make": {
+            "predictions": 1
+        },
+        "predictions": {
+            "<END>": 1
+        }
+    }
+}
