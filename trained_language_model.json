@@ -1,0 +1,95 @@
+{
+    "vocabulary": [
+        "ai",
+        "artificial",
+        "data",
+        "deep",
+        "easy",
+        "for",
+        "intelligence",
+        "is",
+        "learn",
+        "learning",
+        "machine",
+        "networks",
+        "neural",
+        "popular",
+        "python",
+        "science",
+        "to",
+        "useful",
+        "uses"
+    ],
+    "bigram_counts": {
+        "<START>": {
+            "python": 3,
+            "machine": 1,
+            "deep": 1,
+            "artificial": 1
+        },
+        "python": {
+            "is": 3,
+            "<END>": 1
+        },
+        "is": {
+            "easy": 1,
+            "useful": 1,
+            "popular": 1
+        },
+        "easy": {
+            "to": 1
+        },
+        "to": {
+            "learn": 1
+        },
+        "learn": {
+            "<END>": 1
+        },
+        "useful": {
+            "for": 1
+        },
+        "for": {
+            "ai": 1,
+            "data": 1
+        },
+        "ai": {
+            "<END>": 1
+        },
+        "machine": {
+            "learning": 2
+        },
+        "learning": {
+            "uses": 2,
+            "<END>": 1
+        },
+        "uses": {
+            "python": 1,
+            "neural": 1,
+            "machine": 1
+        },
+        "deep": {
+            "learning": 1
+        },
+        "neural": {
+            "networks": 1
+        },
+        "networks": {
+            "<END>": 1
+        },
+        "artificial": {
+            "intelligence": 1
+        },
+        "intelligence": {
+            "uses": 1
+        },
+        "popular": {
+            "for": 1
+        },
+        "data": {
+            "science": 1
+        },
+        "science": {
+            "<END>": 1
+        }
+    }
+}
