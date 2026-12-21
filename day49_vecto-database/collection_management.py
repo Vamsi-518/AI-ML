@@ -10,7 +10,7 @@ collection.add(
     ids=["1", "2"],
     documents=[
         "Python is a programming language.",
-        "Machine learning is a branch of AI."
+        "Machine learning mis a branch of AI."
     ],
     embeddings=[
         [0.1, 0.2, 0.3],
